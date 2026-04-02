@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delhi Chronicles</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Times New Roman', Times, serif;
+      background: #f1efe9;
+      color: #222;
+    }
+
+    header {
+      color: white;
+      padding: 100px 20px;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+    }
+
+    header h1 {
+      font-size: 3rem;
+      letter-spacing: 2px;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      position: relative;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    nav {
+      background: #1c1c1c;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      padding: 10px 18px;
+      text-decoration: none;
+      font-size: 1rem;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      background: #8B0000;
+    }
+
+    .container {
+      padding: 25px;
+      max-width: 950px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      border-bottom: 2px solid #8B0000;
+      padding-bottom: 5px;
+    }
+
+    .post {
+      border-left: 4px solid #8B0000;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      background: #fafafa;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+
+    .post:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .post h2 {
+      margin: 0 0 10px;
+    }
+
+    .delete-btn {
+      background: #444;
+      margin-top: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    button {
+      padding: 10px 18px;
+      background: #8B0000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #a30000;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .gallery img {
+      width: 200px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      transition: 0.2s;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.05);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #1c1c1c;
+      color: white;
+      margin-top: 40px;
+      font-size: 0.9rem;
+    }
+
+  </style>
+</head>
+<body>
+
+<header id="header">
+  <h1>Delhi Chronicles</h1>
+  <p>Exploring the History and Hidden Stories of Delhi</p>
+</header>
+
+<div class="container">
+  <h3>Upload Header Image (Wallpaper)</h3>
+  <input type="file" id="headerUpload" accept="image/*">
+  <br><br>
+  <button onclick="setHeaderImage()">Set as Wallpaper</button>
+</div>
+
+<nav>
+  <a onclick="showSection('writeSection')">Write</a>
+  <a onclick="showSection('postsSection')">Posts</a>
+  <a onclick="showSection('gallerySection')">Gallery</a>
+</nav>
+
+<div id="writeSection" class="container">
+  <h2>Write a New Post</h2>
+  <div class="form-group">
+    <input type="text" id="title" placeholder="Post Title">
+  </div>
+  <div class="form-group">
+    <textarea id="content" rows="6" placeholder="Write about Delhi's history..."></textarea>
+  </div>
+  <button onclick="addPost()">Publish</button>
+</div>
+
+<div id="postsSection" class="container hidden">
+  <h2>Posts</h2>
+  <div id="posts"></div>
+</div>
+
+<div id="gallerySection" class="container hidden">
+  <h2>Gallery</h2>
+  <input type="file" id="imageUpload" accept="image/*">
+  <br><br>
+  <button onclick="uploadImage()">Upload</button>
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<footer>
+  © Delhi Chronicles | Built for Historical Exploration
+</footer>
+
+<script>
+  function showSection(sectionId) {
+    document.getElementById('writeSection').classList.add('hidden');
+    document.getElementById('postsSection').classList.add('hidden');
+    document.getElementById('gallerySection').classList.add('hidden');
+    document.getElementById(sectionId).classList.remove('hidden');
+  }
+
+  function addPost() {
+    const title = document.getElementById('title').value;
+    const content = document.getElementById('content').value;
+
+    if (!title || !content) {
+      alert('Please fill all fields');
+      return;
+    }
+
+    const postDiv = document.createElement('div');
+    postDiv.className = 'post';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.innerText = 'Delete';
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.onclick = function() {
+      postDiv.remove();
+    };
+
+    postDiv.innerHTML = `<h2>${title}</h2><p>${content}</p>`;
+    postDiv.appendChild(deleteBtn);
+
+    document.getElementById('posts').appendChild(postDiv);
+
+    document.getElementById('title').value = '';
+    document.getElementById('content').value = '';
+
+    showSection('postsSection');
+  }
+
+  function uploadImage() {
+    const file = document.getElementById('imageUpload').files[0];
+    if (!file) return alert('Select an image');
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      document.getElementById('gallery').appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setHeaderImage() {
+    const file = document.getElementById('headerUpload').files[0];
+    if (!file) return alert('Select an image');
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('header').style.backgroundImage = `url('${e.target.result}')`;
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+
+</body>
+</html>
